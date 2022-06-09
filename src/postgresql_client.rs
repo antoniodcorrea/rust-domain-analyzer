@@ -4,7 +4,6 @@ use tokio_postgres::types::ToSql;
 use tokio_postgres::{Client, NoTls, Row};
 
 // Client for PostgreSQL connection
-// Using tokio_postgres, which is wrapped by our own struct to isolate the external dependency
 pub struct PostgreSQLClient {
   client: Client,
 }
@@ -35,6 +34,7 @@ impl PostgreSQLClient {
     Ok(PostgreSQLClient { client })
   }
 
+  // Notice that returns a vector
   pub async fn query(&self, sql: &str, params: &[&(dyn ToSql + Sync)]) -> Result<Vec<Row>, String> {
     self
       .client
