@@ -1,5 +1,5 @@
-use crate::types::{Errors, Result};
 use std::env;
+use std::result::Result;
 use tokio_postgres::types::ToSql;
 use tokio_postgres::{Client, NoTls, Row};
 
@@ -10,7 +10,7 @@ pub struct PostgreSQLClient {
 }
 
 impl PostgreSQLClient {
-  pub async fn new() -> Result<PostgreSQLClient> {
+  pub async fn new() -> Result<PostgreSQLClient, String> {
     let database_user = env::var("DATABASE_USER").unwrap();
     let database_password = env::var("DATABASE_PASSWORD").unwrap();
     let database_name = env::var("DATABASE_NAME").unwrap();
@@ -23,36 +23,31 @@ impl PostgreSQLClient {
 
     let result = tokio_postgres::connect(connection, NoTls).await;
 
-    let (client, connection) = match result {
-      Ok(ok) => ok,
-      Err(error) => return Err(Errors::new(Errors::DBError, Some(error.to_string()))),
-    };
+    let (client, connection) = result.map_err(|_| "PostgreSQLClient::Error creating connection")?;
 
     tokio::spawn(async move {
       if let Err(error) = connection.await {
-        return Err(Errors::new(Errors::DBError, Some(error.to_string())));
+        return Err(error);
       }
-      return Ok(());
+      Ok(())
     });
 
     Ok(PostgreSQLClient { client })
   }
 
-  pub async fn query(&self, sql: &str, params: &[&(dyn ToSql + Sync)]) -> Result<Vec<Row>> {
-    let result = match self.client.query(sql, params).await {
-      Ok(res) => res,
-      Err(error) => return Err(Errors::new(Errors::DBError, Some(error.to_string()))),
-    };
-
-    Ok(result)
+  pub async fn query(&self, sql: &str, params: &[&(dyn ToSql + Sync)]) -> Result<Vec<Row>, String> {
+    self
+      .client
+      .query(sql, params)
+      .await
+      .map_err(|e| e.to_string())
   }
 
-  pub async fn query_one(&self, sql: &str, params: &[&(dyn ToSql + Sync)]) -> Result<Row> {
-    let result = match self.client.query_one(sql, params).await {
-      Ok(res) => res,
-      Err(error) => return Err(Errors::new(Errors::DBError, Some(error.to_string()))),
-    };
-
-    Ok(result)
+  pub async fn query_one(&self, sql: &str, params: &[&(dyn ToSql + Sync)]) -> Result<Row, String> {
+    self
+      .client
+      .query_one(sql, params)
+      .await
+      .map_err(|e| e.to_string())
   }
 }
