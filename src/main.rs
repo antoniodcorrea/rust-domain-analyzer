@@ -11,12 +11,11 @@ fn main() -> io::Result<()> {
     .map(|line| line.split_whitespace().next().unwrap_or("").to_owned())
     .map(|line| line.split('.').next().unwrap_or("").to_owned())
     .collect::<Vec<String>>();
-
   words.dedup();
 
-  println!("-----------");
-  println!("{:#?}", words);
-  println!("-----------");
+  let with_breaklines = words.join("\n");
+  let mut output = File::create("words.txt")?;
+  write!(output, "{}", with_breaklines);
 
   Ok(())
 }
