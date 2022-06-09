@@ -1,8 +1,8 @@
+use super::constants::{DICTIONARY, DOMAINS_AVAILABLE};
 use super::domain::Domain;
 use super::postgresql_client::PostgreSQLClient;
-use std::fs::File;
+use std::fs::{File, OpenOptions};
 use std::io::{prelude::*, BufReader};
-
 use tokio_postgres::Row;
 
 impl From<Row> for Domain {
@@ -12,16 +12,22 @@ impl From<Row> for Domain {
 }
 
 pub async fn create_non_registered_domains_file() -> Result<(), String> {
-  let file = File::open("/usr/share/dict/words").map_err(|_| "Error loading file")?;
+  let file = File::open(DICTIONARY).map_err(|_| "Error loading file")?;
+
+  let mut domains_available = OpenOptions::new()
+    .read(true)
+    .write(true)
+    .create(true)
+    .open(DOMAINS_AVAILABLE)
+    .map_err(|_| "Error loading file")?;
+
   let reader = BufReader::new(file);
   let client = PostgreSQLClient::new().await?;
 
   for line in reader.lines() {
     let actual_line = line.unwrap();
-    let actual_line_cloned = actual_line.clone();
 
-    println!("==> line: {}", actual_line_cloned);
-
+    // Query matching domains
     let result = client
       .query(
         "select domain from domains where domain = $1",
@@ -30,9 +36,16 @@ pub async fn create_non_registered_domains_file() -> Result<(), String> {
       .await
       .map_err(|_| "Save_into_database::Error reading table".to_owned())?;
 
-    let domains: Vec<Domain> = result.into_iter().map(Domain::from).collect();
+    let domains = result
+      .into_iter()
+      .map(Domain::from)
+      .collect::<Vec<Domain>>();
 
-    println!("{:#?}", domains);
+    // Get first item from results
+    if domains.first().is_none() {
+      // Write to domains_available.txt
+      writeln!(domains_available, "{}", actual_line).unwrap();
+    };
   }
   Ok(())
 }

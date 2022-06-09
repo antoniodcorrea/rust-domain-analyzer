@@ -1,7 +1,9 @@
 use super::postgresql_client::PostgreSQLClient;
+use std::env;
 
-pub async fn save_into_database(path: &str) -> Result<(), String> {
+pub async fn save_into_database() -> Result<(), String> {
   let client = PostgreSQLClient::new().await?;
+  let project_path = env::var("PROJECT_PATH").unwrap();
 
   client
     .query("drop table if exists domains", &[])
@@ -18,7 +20,10 @@ pub async fn save_into_database(path: &str) -> Result<(), String> {
 
   client
     .query(
-      &format!("{}{}{}", "copy domains from '", path, "' (delimiter('|'))"),
+      &format!(
+        "{}{}{}",
+        "copy domains from '", project_path, "domains_cleaned.txt' (delimiter('|'))"
+      ),
       &[],
     )
     .await

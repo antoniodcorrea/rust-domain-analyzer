@@ -1,11 +1,12 @@
+mod constants;
 mod create_non_registered_domains_file;
 mod domain;
 mod postgresql_client;
 mod save_into_database;
+use constants::{DOMAINS_CLEANED, DOMAINS_ICANN};
 use create_non_registered_domains_file::create_non_registered_domains_file;
 use dotenv::dotenv;
 use save_into_database::save_into_database;
-use std::env;
 use std::fs::File;
 use std::io::{self, prelude::*, BufReader};
 
@@ -13,10 +14,7 @@ use std::io::{self, prelude::*, BufReader};
 async fn main() -> io::Result<()> {
   dotenv().ok();
 
-  let args: Vec<_> = env::args().collect();
-  let path = &args[1];
-
-  let file = File::open("icann_domain_list.txt")?;
+  let file = File::open(DOMAINS_ICANN)?;
   let reader = BufReader::new(file);
 
   let mut existing_domains: Vec<String> = reader
@@ -28,10 +26,10 @@ async fn main() -> io::Result<()> {
   existing_domains.dedup();
 
   let existing_domains = existing_domains.join("\n");
-  let mut output = File::create("cleaned_domain_list.txt")?;
+  let mut output = File::create(DOMAINS_CLEANED)?;
   write!(output, "{}", existing_domains).unwrap();
 
-  save_into_database(path).await.unwrap();
+  save_into_database().await.unwrap();
   create_non_registered_domains_file().await.unwrap();
 
   Ok(())

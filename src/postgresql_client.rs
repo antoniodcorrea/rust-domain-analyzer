@@ -42,12 +42,4 @@ impl PostgreSQLClient {
       .await
       .map_err(|e| e.to_string())
   }
-
-  pub async fn query_one(&self, sql: &str, params: &[&(dyn ToSql + Sync)]) -> Result<Row, String> {
-    self
-      .client
-      .query_one(sql, params)
-      .await
-      .map_err(|e| e.to_string())
-  }
 }
