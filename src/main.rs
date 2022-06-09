@@ -1,21 +1,26 @@
+use dotenv::dotenv;
 use std::fs::File;
 use std::io::{self, prelude::*, BufReader};
 
 fn main() -> io::Result<()> {
-  let file = File::open("pub.txt")?;
+  dotenv().ok();
+
+  let file = File::open("icann_domain_list.txt")?;
   let reader = BufReader::new(file);
 
-  let mut words: Vec<String> = reader
+  let mut existing_domains: Vec<String> = reader
     .lines()
     .map(|line| line.unwrap())
     .map(|line| line.split_whitespace().next().unwrap_or("").to_owned())
     .map(|line| line.split('.').next().unwrap_or("").to_owned())
     .collect::<Vec<String>>();
-  words.dedup();
+  existing_domains.dedup();
 
-  let with_breaklines = words.join("\n");
-  let mut output = File::create("words.txt")?;
-  write!(output, "{}", with_breaklines);
+  let existing_domains = existing_domains.join("\n");
+  let mut output = File::create("existing_domains.txt")?;
+  write!(output, "{}", existing_domains);
+
+  // let file = File::open("/usr/share/dict/words")?;
 
   Ok(())
 }
