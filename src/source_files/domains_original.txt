@@ -23963,9 +23963,9 @@ ican.pub.	3600	in	ns	dns1.hichina.com.
 ican.pub.	3600	in	ns	dns2.hichina.com.
 icanghai.pub.	3600	in	ns	luke.ns.cloudflare.com.
 icanghai.pub.	3600	in	ns	mia.ns.cloudflare.com.
-icann.pub.	3600	in	ns	ina1.registrar.eu.
-icann.pub.	3600	in	ns	ina2.registrar.eu.
-icann.pub.	3600	in	ns	ina3.registrar.eu.
+original.pub.	3600	in	ns	ina1.registrar.eu.
+original.pub.	3600	in	ns	ina2.registrar.eu.
+original.pub.	3600	in	ns	ina3.registrar.eu.
 icar.pub.	3600	in	ns	ns1.huaweicloud-dns.cn.
 icar.pub.	3600	in	ns	ns1.huaweicloud-dns.com.
 icarus.pub.	3600	in	ns	dns23.hichina.com.
@@ -53704,8 +53704,8 @@ wynnstayarmsruabon.pub.	3600	in	ns	dns2.fishnet.co.uk.
 wynnstayarmsruabon.pub.	3600	in	ns	dns3.fishnet.co.uk.
 wyo.pub.	3600	in	ns	dns10.hichina.com.
 wyo.pub.	3600	in	ns	dns9.hichina.com.
-wyomingrepublicannews.pub.	3600	in	ns	dns1.registrar-servers.com.
-wyomingrepublicannews.pub.	3600	in	ns	dns2.registrar-servers.com.
+wyomingrepubloriginalews.pub.	3600	in	ns	dns1.registrar-servers.com.
+wyomingrepubloriginalews.pub.	3600	in	ns	dns2.registrar-servers.com.
 wyp.pub.	3600	in	ns	hinny.dnspod.net.
 wyp.pub.	3600	in	ns	overtime.dnspod.net.
 wys.pub.	3600	in	ns	dns10.hichina.com.

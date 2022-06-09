@@ -1,9 +1,9 @@
-use super::constants::{DOMAINS_CLEANED, DOMAINS_ICANN};
+use super::constants::{DOMAINS_CLEANED, DOMAINS_ORIGINAL};
 use std::fs::File;
 use std::io::{prelude::*, BufReader};
 
-pub fn clean_icann_file() -> Result<(), String> {
-  let file = File::open(DOMAINS_ICANN).map_err(|_| "Error loading icann file")?;
+pub fn clean_original_file() -> Result<(), String> {
+  let file = File::open(DOMAINS_ORIGINAL).map_err(|_| "Error loading original file")?;
   let reader = BufReader::new(file);
 
   let mut existing_domains: Vec<String> = reader

@@ -20,3 +20,5 @@ Use Posgresql super user to allow importing files with `copy`
 
     cargo build
     cargo run
+
+Results for single domain names will be on `src/source_files/domains_available.txt`, and for two word combinations on `src/source_files/domains_available_combinations.txt`.

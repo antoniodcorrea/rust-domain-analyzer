@@ -22,7 +22,9 @@ pub async fn save_into_database() -> Result<(), String> {
     .query(
       &format!(
         "{}{}{}",
-        "copy domains from '", project_path, "domains_cleaned.txt' (delimiter('|'))"
+        "copy domains from '",
+        project_path,
+        "src/source_files/domains_cleaned.txt' (delimiter('|'))"
       ),
       &[],
     )

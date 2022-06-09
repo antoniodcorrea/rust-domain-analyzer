@@ -1,5 +1,5 @@
-use super::constants::{DICTIONARY, DOMAINS_AVAILABLE_COMBINATIONS};
 use super::super::services::PostgreSQLClient;
+use super::constants::{DICTIONARY, DOMAINS_AVAILABLE_COMBINATIONS};
 use serde::{Deserialize, Serialize};
 use std::fs::{File, OpenOptions};
 use std::io::{prelude::*, BufReader};
@@ -30,7 +30,6 @@ pub async fn create_combinations() -> Result<(), String> {
   let dictionary_only_four_letters = reader_dictionary
     .lines()
     .map(|line| line.unwrap())
-    .filter(|a| a.len() <= 4)
     .collect::<Vec<String>>();
 
   let client = PostgreSQLClient::new().await?;
@@ -52,7 +51,7 @@ pub async fn create_combinations() -> Result<(), String> {
         .collect::<Vec<Domain>>();
 
       // If domain in dictionary doesnt exist in DB
-      if domains.first().is_none() {
+      if domains.first().is_none() && word1 != word2 {
         // Write to domains_available.txt
         writeln!(domains_available, "{}", domain).unwrap();
       };

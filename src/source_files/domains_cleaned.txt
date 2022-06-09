@@ -10190,7 +10190,7 @@ icake
 icamp
 ican
 icanghai
-icann
+original
 icar
 icarus
 icc
@@ -22257,7 +22257,7 @@ wynn
 wynnstayarms
 wynnstayarmsruabon
 wyo
-wyomingrepublicannews
+wyomingrepubloriginalews
 wyp
 wys
 wyt
