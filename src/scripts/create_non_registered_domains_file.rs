@@ -1,5 +1,5 @@
+use super::super::services::PostgreSQLClient;
 use super::constants::{DICTIONARY, DOMAINS_AVAILABLE};
-use super::postgresql_client::PostgreSQLClient;
 use serde::{Deserialize, Serialize};
 use std::fs::{File, OpenOptions};
 use std::io::{prelude::*, BufReader};

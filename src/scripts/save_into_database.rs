@@ -1,4 +1,4 @@
-use super::postgresql_client::PostgreSQLClient;
+use super::super::services::PostgreSQLClient;
 use std::env;
 
 pub async fn save_into_database() -> Result<(), String> {
