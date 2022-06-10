@@ -25,10 +25,10 @@ impl PostgreSQLClient {
     let (client, connection) = result.map_err(|_| "PostgreSQLClient::Error creating connection")?;
 
     tokio::spawn(async move {
-      if let Err(error) = connection.await {
-        return Err(error);
-      }
-      Ok(())
+      connection
+        .await
+        .map_err(|_| "PostgreSQLClient::Error connecting to DB")
+        .unwrap();
     });
 
     Ok(PostgreSQLClient { client })
