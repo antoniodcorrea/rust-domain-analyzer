@@ -9,19 +9,14 @@ pub async fn save_into_database() -> Result<(), String> {
     .query(
       &format!(
         "{}{}{}",
-        "copy domains from '",
+        "copy domains (domain) from '",
         project_path,
         "src/source_files/domains_cleaned.txt' (delimiter('|'))"
       ),
       &[],
     )
     .await
-    .map_err(|_| "Save_into_database::Error importing file content into DB".to_owned())?;
-
-  client
-    .query("create index dd on domains(domain)", &[])
-    .await
-    .map_err(|_| "Save_into_database::Error creating indexes".to_owned())?;
+    .map_err(|e| e.to_owned())?;
 
   Ok(())
 }
