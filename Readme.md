@@ -16,7 +16,8 @@ Add `.env` file with data for the database as well as the absolute project path:
     DATABASE_PASSWORD=[database_password]
     PROJECT_PATH=[/absolute/project/path/domain_analyzer/]
 
-Use Posgresql super user to allow importing files with `copy`
+Use Posgresql super user to allow importing files with `copy`.
+Add existing domain list to [src/source_files/domains_original.txt](src/source_files/domains_original.txt). On each run the domain list will be cleaned and saved on the database.
 
     cargo build
     cargo run

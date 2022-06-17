@@ -6,19 +6,6 @@ pub async fn save_into_database() -> Result<(), String> {
   let project_path = env::var("PROJECT_PATH").unwrap();
 
   client
-    .query("drop table if exists domains", &[])
-    .await
-    .map_err(|_| "Save_into_database::Error deleting table".to_owned())?;
-
-  client
-    .query(
-      "create table if not exists \"domains\" (\"domain\" text)",
-      &[],
-    )
-    .await
-    .map_err(|_| "Save_into_database::Error creating table".to_owned())?;
-
-  client
     .query(
       &format!(
         "{}{}{}",

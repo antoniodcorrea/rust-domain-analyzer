@@ -39,7 +39,7 @@ pub async fn create_non_registered_domains_file() -> Result<(), String> {
         &[&actual_line],
       )
       .await
-      .map_err(|_| "Save_into_database::Error reading table".to_owned())?;
+      .map_err(|_| "create_non_registered_domains_file::Error reading table".to_owned())?;
 
     let domains = result
       .into_iter()

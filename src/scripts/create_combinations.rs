@@ -43,7 +43,7 @@ pub async fn create_combinations() -> Result<(), String> {
       let result = client
         .query("select domain from domains where domain = $1", &[&domain])
         .await
-        .map_err(|_| "Save_into_database::Error reading table".to_owned())?;
+        .map_err(|_| "create_combinations::Error reading table".to_owned())?;
 
       let domains = result
         .into_iter()
