@@ -1,5 +1,5 @@
 use super::super::services::PostgreSQLClient;
-use super::constants::{DICTIONARY, DOMAINS_AVAILABLE_COMBINATIONS};
+use super::constants::{DICTIONARY_GLOSSARY, DOMAINS_AVAILABLE, MAX_DOMAIN_LEN};
 use serde::{Deserialize, Serialize};
 use std::fs::{File, OpenOptions};
 use std::io::{prelude::*, BufReader};
@@ -17,13 +17,13 @@ impl From<Row> for Domain {
 }
 
 pub async fn create_combinations() -> Result<(), String> {
-  let dictionary = File::open(DICTIONARY).map_err(|_| "Error loading file")?;
+  let dictionary = File::open(DICTIONARY_GLOSSARY).map_err(|_| "Error loading file")?;
 
   let mut domains_available = OpenOptions::new()
     .read(true)
     .write(true)
     .create(true)
-    .open(DOMAINS_AVAILABLE_COMBINATIONS)
+    .open(DOMAINS_AVAILABLE)
     .map_err(|_| "Error loading file")?;
 
   let reader_dictionary = BufReader::new(dictionary);
@@ -51,7 +51,7 @@ pub async fn create_combinations() -> Result<(), String> {
         .collect::<Vec<Domain>>();
 
       // If domain in dictionary doesnt exist in DB
-      if domains.first().is_none() && word1 != word2 {
+      if domains.first().is_none() && word1 != word2 && domain.len() <= MAX_DOMAIN_LEN {
         // Write to domains_available.txt
         writeln!(domains_available, "{}", domain).unwrap();
       };

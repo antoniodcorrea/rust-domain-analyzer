@@ -1,5 +1,5 @@
 use super::super::services::PostgreSQLClient;
-use super::constants::{DICTIONARY, DOMAINS_AVAILABLE};
+use super::constants::{DICTIONARY_GLOSSARY, DOMAINS_AVAILABLE};
 use serde::{Deserialize, Serialize};
 use std::fs::{File, OpenOptions};
 use std::io::{prelude::*, BufReader};
@@ -17,7 +17,7 @@ impl From<Row> for Domain {
 }
 
 pub async fn create_non_registered_domains_file() -> Result<(), String> {
-  let dictionary = File::open(DICTIONARY).map_err(|_| "Error loading file")?;
+  let dictionary = File::open(DICTIONARY_GLOSSARY).map_err(|_| "Error loading file")?;
 
   let mut domains_available = OpenOptions::new()
     .read(true)
@@ -35,7 +35,7 @@ pub async fn create_non_registered_domains_file() -> Result<(), String> {
     // for each word in dictionary, search if exists on database
     let result = client
       .query(
-        "select domain from domains where domain = $1",
+        "select domain from domains where domain = lower(unaccent($1))",
         &[&actual_line],
       )
       .await
