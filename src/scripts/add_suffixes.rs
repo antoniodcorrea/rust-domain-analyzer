@@ -26,6 +26,7 @@ pub async fn add_suffixes() -> Result<(), String> {
     .read(true)
     .write(true)
     .create(true)
+    .append(true)
     .open(DOMAINS_AVAILABLE)
     .map_err(|_| "Error loading file")?;
 
@@ -45,7 +46,7 @@ pub async fn add_suffixes() -> Result<(), String> {
   // Iterate twice to compose words
   for word in &reader_dictionary_glossary_lines {
     for suffix in &reader_dictionary_suffixes_lines {
-      let domain = format!("{}{}", word, suffix);
+      let domain = format!("{}{}", word.replace(' ', "").to_lowercase(), suffix);
 
       // For each domain in dictionary, search if exists on database
       let result = client

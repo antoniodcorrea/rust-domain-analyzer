@@ -16,6 +16,7 @@ impl From<Row> for Domain {
   }
 }
 
+#[allow(dead_code)]
 pub async fn create_combinations() -> Result<(), String> {
   let dictionary = File::open(DICTIONARY_GLOSSARY).map_err(|_| "Error loading file")?;
 
@@ -23,6 +24,7 @@ pub async fn create_combinations() -> Result<(), String> {
     .read(true)
     .write(true)
     .create(true)
+    .append(true)
     .open(DOMAINS_AVAILABLE)
     .map_err(|_| "Error loading file")?;
 

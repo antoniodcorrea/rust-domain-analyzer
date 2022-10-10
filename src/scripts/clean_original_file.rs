@@ -11,6 +11,7 @@ pub fn clean_original_file() -> Result<(), String> {
     .map(|line| line.unwrap())
     .map(|line| line.split_whitespace().next().unwrap_or("").to_owned()) // Get first word from line
     .map(|line| line.split('.').next().unwrap_or("").to_owned()) // Get only domain name, not extension
+    .map(|line| line.to_lowercase().replace(' ', "").to_owned()) // Remove whitespaces and set lowercase
     .collect::<Vec<String>>();
   existing_domains.dedup(); // Remove duplicates
 

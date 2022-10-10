@@ -26,6 +26,7 @@ pub async fn add_prefixes() -> Result<(), String> {
     .read(true)
     .write(true)
     .create(true)
+    .append(true)
     .open(DOMAINS_AVAILABLE)
     .map_err(|_| "Error loading file")?;
 
@@ -45,7 +46,7 @@ pub async fn add_prefixes() -> Result<(), String> {
   // Iterate twice to compose words
   for word in &reader_dictionary_glossary_lines {
     for prefix in &reader_dictionary_prefixes_lines {
-      let domain = format!("{}{}", prefix, word);
+      let domain = format!("{}{}", prefix, word.replace(' ', "").to_lowercase());
 
       // For each domain in dictionary, search if exists on database
       let result = client
@@ -59,7 +60,7 @@ pub async fn add_prefixes() -> Result<(), String> {
         .collect::<Vec<Domain>>();
 
       // If domain in dictionary doesnt exist in DB
-      if domains.first().is_none() {
+      if domains.first().is_none() && domain.len() <= MAX_DOMAIN_LEN {
         // Write to domains_available.txt
         writeln!(domains_available, "{}", domain).unwrap();
       };

@@ -1,5 +1,5 @@
 use super::super::services::PostgreSQLClient;
-use super::constants::{DICTIONARY_GLOSSARY, DOMAINS_AVAILABLE};
+use super::constants::{DICTIONARY_GLOSSARY, DOMAINS_AVAILABLE, MAX_DOMAIN_LEN};
 use serde::{Deserialize, Serialize};
 use std::fs::{File, OpenOptions};
 use std::io::{prelude::*, BufReader};
@@ -23,6 +23,7 @@ pub async fn create_non_registered_domains_file() -> Result<(), String> {
     .read(true)
     .write(true)
     .create(true)
+    .append(true)
     .open(DOMAINS_AVAILABLE)
     .map_err(|_| "Error loading file")?;
 
@@ -30,13 +31,13 @@ pub async fn create_non_registered_domains_file() -> Result<(), String> {
   let client = PostgreSQLClient::new().await?;
 
   for word in reader_dictionary.lines() {
-    let actual_line = word.unwrap();
+    let domain = word.unwrap().replace(' ', "").to_lowercase();
 
     // for each word in dictionary, search if exists on database
     let result = client
       .query(
-        "select domain from domains where domain = lower(unaccent($1))",
-        &[&actual_line],
+        "select domain from domains where domain = unaccent($1)",
+        &[&domain],
       )
       .await
       .map_err(|_| "create_non_registered_domains_file::Error reading table".to_owned())?;
@@ -47,9 +48,9 @@ pub async fn create_non_registered_domains_file() -> Result<(), String> {
       .collect::<Vec<Domain>>();
 
     // If word in dictionary doesnt exist in DB
-    if domains.first().is_none() {
+    if domains.first().is_none() && domain.len() <= MAX_DOMAIN_LEN {
       // Write to domains_available.txt
-      writeln!(domains_available, "{}", actual_line).unwrap();
+      writeln!(domains_available, "{}", domain).unwrap();
     };
   }
   Ok(())
