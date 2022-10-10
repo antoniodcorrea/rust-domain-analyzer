@@ -42,9 +42,9 @@ When all files are loaded, empty `./src/source_files/domains_original.txt` and `
 
 Provide list of desired words at
 
-    - [./src/source_files/dictionary_glossary.txt](./src/source_files/dictionary_glossary.txt).
-    - [./src/source_files/dictionary_prefixes.txt](./src/source_files/dictionary_prefixes.txt).
-    - [./src/source_files/dictionary_suffixes.txt](./src/source_files/dictionary_suffixes.txt).
+- [./src/source_files/dictionary_glossary.txt](./src/source_files/dictionary_glossary.txt).
+- [./src/source_files/dictionary_prefixes.txt](./src/source_files/dictionary_prefixes.txt).
+- [./src/source_files/dictionary_suffixes.txt](./src/source_files/dictionary_suffixes.txt).
 
 ## Execute
 
