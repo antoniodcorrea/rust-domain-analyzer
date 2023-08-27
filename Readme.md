@@ -20,40 +20,44 @@ Tip: use Posgresql super user to allow importing files with `copy`.
 
 ## Create tables on DB
 
-create table if not exists "domains" ("id" serial, "domain" text);
-create index dd on domains(domain);
+    create table if not exists "domains" ("id" serial, "domain" text);
+    create index dd on domains(domain);
 
-## Prepare source files for run
+## Execute
 
-If you have a large source file —ICANN .txt file for .com domains is over 24GB—, split it by lines:
+    cargo run [OPTIONS]
+
+Options:
+
+- `setup`: `cargo run setup`, stores the data in the database.create_combinations.
+- `create_combinations`: `cargo run create_combinations`, creates work combinations, expensive.
+
+### Prepare files
+
+If you have a large source file —ICANN .txt file for .com domains is over 24GB—, split it by lines. This will result in several smaller text files. Save the resulting files into `icann/` folder:
 
     split -l 20000000 ./com.txt
 
-This will result in several smaller text files.
-Move each file to [./src/source_files/domains_original.txt](./src/source_files/domains_original.txt) and perform `cargo run setup`, with the option `setup``. On each run the domain list will be cleaned and saved on the database.
+After saving the files, erform `cargo run setup`: the raw data off each file will be cleaned, saved into the database and removed from `icann/` folder.
 
-    mv [SOURCE_FILE_PATH] ./src/source_files/domains_original.txt
     cargo run setup
 
-When all files are loaded, empty `./src/source_files/domains_original.txt` and `./src/source_files/domains_available.txt`.
+When all files are loaded, it is recommended to ensure that `./src/source_files/domains_available.txt` is empty.
 
-    rm ./src/source_files/domains_original.txt ./src/source_files/domains_available.txt
-    touch ./src/source_files/domains_original.txt ./src/source_files/domains_available.txt
+    rm ./src/source_files/domains_available.txt
+    touch ./src/source_files/domains_available.txt
 
-Provide list of desired words at
+### Obtain available domain names
+
+Provide list of desired words at:
 
 - [./src/source_files/dictionary_glossary.txt](./src/source_files/dictionary_glossary.txt).
 - [./src/source_files/dictionary_prefixes.txt](./src/source_files/dictionary_prefixes.txt).
 - [./src/source_files/dictionary_suffixes.txt](./src/source_files/dictionary_suffixes.txt).
 
-## Execute
+Execute with or without options
 
     cargo build
     cargo run [OPTIONS]
-
-### Options
-
-- `setup`: `cargo run setup`, stores the data in the database.create_combinations.
-- `create_combinations`: `cargo run create_combinations`, creates work combinations, expensive.
 
 Results for available domain names will be stored on [./src/source_files/domains_available.txt](./src/source_files/domains_available.txt)

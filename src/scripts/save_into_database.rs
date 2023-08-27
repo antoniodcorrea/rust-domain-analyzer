@@ -16,7 +16,8 @@ pub async fn save_into_database() -> Result<(), String> {
     .await
     .map_err(|e| e.to_owned())?;
 
-
+  // Clean domains cleaned file after saving data into DB
+  File::create(DOMAINS_CLEANED).map_err(|e| e.to_string())?;
 
   Ok(())
 }
