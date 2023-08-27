@@ -35,10 +35,7 @@ pub async fn create_non_registered_domains_file() -> Result<(), String> {
 
     // for each word in dictionary, search if exists on database
     let result = client
-      .query(
-        "select domain from domains where domain = unaccent($1)",
-        &[&domain],
-      )
+      .query("select domain from domains where domain = unaccent($1)", &[&domain])
       .await
       .map_err(|_| "create_non_registered_domains_file::Error reading table".to_owned())?;
 

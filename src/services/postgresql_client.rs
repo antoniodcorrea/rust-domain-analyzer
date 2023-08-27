@@ -15,10 +15,7 @@ impl PostgreSQLClient {
     let database_name = env::var("DATABASE_NAME").unwrap();
 
     // Create connection from env variables
-    let connection: &str = &format!(
-      "postgres://{}:{}@localhost/{}",
-      database_user, database_password, database_name
-    );
+    let connection: &str = &format!("postgres://{}:{}@localhost/{}", database_user, database_password, database_name);
 
     let result = tokio_postgres::connect(connection, NoTls).await;
 

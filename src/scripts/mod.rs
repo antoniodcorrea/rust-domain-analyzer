@@ -1,13 +1,16 @@
 mod add_prefixes;
 mod add_suffixes;
-mod clean_original_file;
+mod clean_data_to_file;
 mod constants;
 mod create_combinations;
 mod create_non_registered_domains_file;
 mod save_into_database;
+mod setup;
 pub use add_prefixes::add_prefixes;
 pub use add_suffixes::add_suffixes;
-pub use clean_original_file::clean_original_file;
+pub use clean_data_to_file::clean_data_to_file;
+pub use constants::DOMAINS_ORIGINAL_FILES;
 pub use create_combinations::create_combinations;
 pub use create_non_registered_domains_file::create_non_registered_domains_file;
 pub use save_into_database::save_into_database;
+pub use setup::setup;

@@ -9,14 +9,14 @@ pub async fn save_into_database() -> Result<(), String> {
     .query(
       &format!(
         "{}{}{}",
-        "copy domains (domain) from '",
-        project_path,
-        "src/source_files/domains_cleaned.txt' (delimiter('|'))"
+        "copy domains (domain) from '", project_path, "src/source_files/domains_cleaned.txt' (delimiter('|'))"
       ),
       &[],
     )
     .await
     .map_err(|e| e.to_owned())?;
+
+
 
   Ok(())
 }
