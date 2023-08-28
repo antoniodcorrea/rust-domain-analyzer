@@ -1,5 +1,7 @@
 use super::super::services::PostgreSQLClient;
+use super::constants::DOMAINS_CLEANED;
 use std::env;
+use std::fs::File;
 
 pub async fn save_into_database() -> Result<(), String> {
   let client = PostgreSQLClient::new().await?;

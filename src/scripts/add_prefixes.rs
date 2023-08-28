@@ -1,5 +1,5 @@
 use super::super::services::PostgreSQLClient;
-use super::constants::{DICTIONARY_GLOSSARY, DICTIONARY_PREFIXES, DOMAINS_AVAILABLE, MAX_DOMAIN_LEN};
+use super::constants::{DICTIONARY_GLOSSARY, DICTIONARY_PREFIXES, DOMAINS_AVAILABLE, MAX_DOMAIN_LEN, MIN_DOMAIN_LEN};
 use serde::{Deserialize, Serialize};
 use std::fs::{File, OpenOptions};
 use std::io::{prelude::*, BufReader};
@@ -58,7 +58,7 @@ pub async fn add_prefixes() -> Result<(), String> {
         .collect::<Vec<Domain>>();
 
       // If domain in dictionary doesnt exist in DB
-      if domains.first().is_none() && domain.len() <= MAX_DOMAIN_LEN {
+      if domains.first().is_none() && domain.len() <= MAX_DOMAIN_LEN && domain.len() >= MIN_DOMAIN_LEN {
         // Write to domains_available.txt
         writeln!(domains_available, "{}", domain).unwrap();
       };
