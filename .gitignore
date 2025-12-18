@@ -1,2 +1,4 @@
 target
 icann/*
+.env
+output.txt

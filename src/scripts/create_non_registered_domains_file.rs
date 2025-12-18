@@ -1,5 +1,5 @@
 use super::super::services::PostgreSQLClient;
-use super::constants::{DICTIONARY_GLOSSARY, DOMAINS_AVAILABLE, MAX_DOMAIN_LEN};
+use super::constants::{DICTIONARY_GLOSSARY, DOMAINS_AVAILABLE, MAX_DOMAIN_LEN, MIN_DOMAIN_LEN};
 use serde::{Deserialize, Serialize};
 use std::fs::{File, OpenOptions};
 use std::io::{prelude::*, BufReader};
@@ -37,7 +37,7 @@ pub async fn create_non_registered_domains_file() -> Result<(), String> {
     let result = client
       .query("select domain from domains where domain = unaccent($1)", &[&domain])
       .await
-      .map_err(|_| "create_non_registered_domains_file::Error reading table".to_owned())?;
+      .map_err(|e| format!("create_non_registered_domains_file::DB query failed: {e}"))?;
 
     let domains = result
       .into_iter()
@@ -45,7 +45,7 @@ pub async fn create_non_registered_domains_file() -> Result<(), String> {
       .collect::<Vec<Domain>>();
 
     // If word in dictionary doesnt exist in DB
-    if domains.first().is_none() && domain.len() <= MAX_DOMAIN_LEN {
+    if domains.first().is_none() && domain.len() <= MAX_DOMAIN_LEN && domain.len() >= MIN_DOMAIN_LEN {
       // Write to domains_available.txt
       writeln!(domains_available, "{}", domain).unwrap();
     };

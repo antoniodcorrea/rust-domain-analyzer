@@ -36,7 +36,7 @@ Options:
 
 If you have a large source file —ICANN .txt file for .com domains is over 24GB—, split it by lines. This will result in several smaller text files. Save the resulting files into `icann/` folder:
 
-    split -l 20000000 ./com.txt
+    split -l 20000000 ./com.txt ./icann/
 
 After saving the files, erform `cargo run setup`: the raw data off each file will be cleaned, saved into the database and removed from `icann/` folder.
 
