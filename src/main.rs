@@ -1,39 +1,41 @@
+mod error;
 mod scripts;
 mod services;
+
 use dotenv::dotenv;
-use scripts::{add_prefixes, add_suffixes, create_combinations, create_non_registered_domains_file, remove_duplicates, setup};
-use std::{env, io};
+use error::Result;
+use scripts::{
+  create_combinations, create_non_registered_domains_file, find_affix_domains, remove_duplicates, setup,
+  AffixPosition, DICTIONARY_PREFIXES, DICTIONARY_SUFFIXES,
+};
+use services::PostgreSQLClient;
+use std::env;
 
 #[tokio::main]
-async fn main() -> io::Result<()> {
+async fn main() -> Result<()> {
   dotenv().ok();
 
   let args: Vec<String> = env::args().collect();
+  let client = PostgreSQLClient::new().await?;
+
   if args.len() > 1 && args[1].as_str() == "setup" {
     println!("Creating setup...");
-
-    setup().await.unwrap();
-
+    setup(&client).await?;
     println!("Setup finished.");
-
     return Ok(());
   }
 
-  println!("Analizing...");
-  create_non_registered_domains_file()
-    .await
-    .unwrap(); // Analyze dictionary to find non matching entries
+  println!("Analyzing...");
+  create_non_registered_domains_file(&client).await?;
   if args.len() > 1 && args[1].as_str() == "create_combinations" {
     println!("Creating combinations...");
-
-    create_combinations().await.unwrap(); // Analyze dictionary with words combinations
+    create_combinations(&client).await?;
   }
 
-  add_suffixes().await.unwrap(); // Analyze dictionary with words combinations
-  add_prefixes().await.unwrap(); // Analyze dictionary with words combinations
-  remove_duplicates().unwrap(); // Analyze dictionary with words combinations
+  find_affix_domains(DICTIONARY_SUFFIXES, AffixPosition::Suffix, &client).await?;
+  find_affix_domains(DICTIONARY_PREFIXES, AffixPosition::Prefix, &client).await?;
+  remove_duplicates()?;
 
   println!("Finished.");
-
   Ok(())
 }

@@ -9,14 +9,11 @@ Script to find free domains from a txt file.
 
 ## Install and run
 
-Add `.env` file with data for the database as well as the absolute project path:
+Add `.env` file with data for the database:
 
     DATABASE_NAME=[database_name]
     DATABASE_USER=[database_user]
     DATABASE_PASSWORD=[database_password]
-    PROJECT_PATH=[/absolute/project/path/domain_analyzer/]
-
-Tip: use Posgresql super user to allow importing files with `copy`.
 
 ## Create tables on DB
 
@@ -29,8 +26,8 @@ Tip: use Posgresql super user to allow importing files with `copy`.
 
 Options:
 
-- `setup`: `cargo run setup`, stores the data in the database.create_combinations.
-- `create_combinations`: `cargo run create_combinations`, creates work combinations, expensive.
+- `setup`: `cargo run setup`, stores the data in the database.
+- `create_combinations`: `cargo run create_combinations`, creates word combinations, expensive.
 
 ### Prepare files
 
@@ -38,26 +35,26 @@ If you have a large source file —ICANN .txt file for .com domains is over 24GB
 
     split -l 20000000 ./com.txt
 
-After saving the files, erform `cargo run setup`: the raw data off each file will be cleaned, saved into the database and removed from `icann/` folder.
+After saving the files, perform `cargo run setup`: the raw data of each file will be cleaned, saved into the database and removed from `icann/` folder.
 
     cargo run setup
 
-When all files are loaded, it is recommended to ensure that `./src/source_files/domains_available.txt` is empty.
+When all files are loaded, it is recommended to ensure that `./source_files/domains_available.txt` is empty.
 
-    rm ./src/source_files/domains_available.txt
-    touch ./src/source_files/domains_available.txt
+    rm ./source_files/domains_available.txt
+    touch ./source_files/domains_available.txt
 
 ### Obtain available domain names
 
 Provide list of desired words at:
 
-- [./src/source_files/dictionary_glossary.txt](./src/source_files/dictionary_glossary.txt).
-- [./src/source_files/dictionary_prefixes.txt](./src/source_files/dictionary_prefixes.txt).
-- [./src/source_files/dictionary_suffixes.txt](./src/source_files/dictionary_suffixes.txt).
+- [./source_files/dictionary_glossary.txt](./source_files/dictionary_glossary.txt)
+- [./source_files/dictionary_prefixes.txt](./source_files/dictionary_prefixes.txt)
+- [./source_files/dictionary_suffixes.txt](./source_files/dictionary_suffixes.txt)
 
-Execute with or without options
+Execute with or without options:
 
     cargo build
     cargo run [OPTIONS]
 
-Results for available domain names will be stored on [./src/source_files/domains_available.txt](./src/source_files/domains_available.txt)
+Results for available domain names will be stored in [./source_files/domains_available.txt](./source_files/domains_available.txt).

@@ -1,25 +1,27 @@
-use super::super::services::PostgreSQLClient;
+use crate::error::Result;
+use crate::services::PostgreSQLClient;
 use super::constants::DOMAINS_CLEANED;
-use std::env;
-use std::fs::File;
+use std::fs::{self, File};
 
-pub async fn save_into_database() -> Result<(), String> {
-  let client = PostgreSQLClient::new().await?;
-  let project_path = env::var("PROJECT_PATH").unwrap();
+pub async fn save_into_database(client: &PostgreSQLClient) -> Result<()> {
 
-  client
-    .query(
-      &format!(
-        "{}{}{}",
-        "copy domains (domain) from '", project_path, "src/source_files/domains_cleaned.txt' (delimiter('|'))"
-      ),
-      &[],
-    )
-    .await
-    .map_err(|e| e.to_owned())?;
+  let content = fs::read_to_string(DOMAINS_CLEANED)?;
+  let domains: Vec<String> = content
+    .lines()
+    .filter(|line| !line.is_empty())
+    .map(|line| line.to_string())
+    .collect();
 
-  // Clean domains cleaned file after saving data into DB
-  File::create(DOMAINS_CLEANED).map_err(|e| e.to_string())?;
+  if !domains.is_empty() {
+    client
+      .execute(
+        "INSERT INTO domains (domain) SELECT unnest($1::text[])",
+        &[&domains],
+      )
+      .await?;
+  }
+
+  File::create(DOMAINS_CLEANED)?;
 
   Ok(())
 }

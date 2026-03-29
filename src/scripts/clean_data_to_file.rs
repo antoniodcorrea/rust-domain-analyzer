@@ -1,3 +1,4 @@
+use crate::error::Result;
 use super::constants::DOMAINS_CLEANED;
 use std::fs::File;
 use std::io::{prelude::*, BufReader};
@@ -9,20 +10,19 @@ pub(crate) fn clean_domain_line(line: &str) -> String {
   domain_name.to_lowercase().replace(' ', "")
 }
 
-pub async fn clean_data_to_file(path_domain_original: PathBuf) -> Result<(), String> {
-  let file = File::open(path_domain_original).map_err(|_| "Error loading original file")?;
+pub async fn clean_data_to_file(path_domain_original: PathBuf) -> Result<()> {
+  let file = File::open(path_domain_original)?;
   let reader = BufReader::new(file);
 
   let mut existing_domains: Vec<String> = reader
     .lines()
-    .map(|line| line.unwrap())
-    .map(|line| clean_domain_line(&line))
-    .collect::<Vec<String>>();
-  existing_domains.dedup(); // Remove duplicates
+    .map(|line_result| line_result.map(|line| clean_domain_line(&line)))
+    .collect::<std::io::Result<Vec<_>>>()?;
+  existing_domains.dedup();
 
-  let existing_domains = existing_domains.join("\n"); // Add breaklines
-  let mut output = File::create(DOMAINS_CLEANED).map_err(|_| "Error creating file")?;
-  write!(output, "{}", existing_domains).unwrap();
+  let existing_domains = existing_domains.join("\n");
+  let mut output = File::create(DOMAINS_CLEANED)?;
+  write!(output, "{}", existing_domains)?;
 
   Ok(())
 }

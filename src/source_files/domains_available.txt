@@ -1,8 +1,0 @@
-example01sufix01
-example01sufix02
-example02sufix01
-example02sufix02
-prefix01example01
-prefix02example01
-prefix01example02
-prefix02example02

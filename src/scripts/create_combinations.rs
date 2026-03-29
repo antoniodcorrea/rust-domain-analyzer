@@ -1,63 +1,37 @@
-use super::super::services::PostgreSQLClient;
+use super::domain::batch_check_available;
+use crate::error::Result;
+use crate::services::PostgreSQLClient;
 use super::constants::{DICTIONARY_GLOSSARY, DOMAINS_AVAILABLE, MAX_DOMAIN_LEN, MIN_DOMAIN_LEN};
-use serde::{Deserialize, Serialize};
 use std::fs::{File, OpenOptions};
 use std::io::{prelude::*, BufReader};
-use tokio_postgres::Row;
 
-// Model for domain in DB
-#[derive(Debug, Serialize, Deserialize)]
-pub struct Domain(pub String);
-
-// Implementation for Tokio Postgres to serialize
-impl From<Row> for Domain {
-  fn from(row: Row) -> Self {
-    Self(row.get("domain"))
-  }
-}
-
-#[allow(dead_code)]
-pub async fn create_combinations() -> Result<(), String> {
-  let dictionary = File::open(DICTIONARY_GLOSSARY).map_err(|_| "Error loading file")?;
-
+pub async fn create_combinations(client: &PostgreSQLClient) -> Result<()> {
+  let dictionary = File::open(DICTIONARY_GLOSSARY)?;
   let mut domains_available = OpenOptions::new()
-    .read(true)
-    .write(true)
     .create(true)
     .append(true)
-    .open(DOMAINS_AVAILABLE)
-    .map_err(|_| "Error loading file")?;
+    .open(DOMAINS_AVAILABLE)?;
 
-  let reader_dictionary = BufReader::new(dictionary);
-  let dictionary_only_four_letters = reader_dictionary
+  let words: Vec<String> = BufReader::new(dictionary)
     .lines()
-    .map(|line| line.unwrap())
-    .collect::<Vec<String>>();
+    .collect::<std::io::Result<Vec<_>>>()?;
 
-  let client = PostgreSQLClient::new().await?;
+  let candidates: Vec<String> = words
+    .iter()
+    .flat_map(|first_word| {
+      words
+        .iter()
+        .filter(move |second_word| *second_word != first_word)
+        .map(move |second_word| format!("{}{}", first_word, second_word))
+    })
+    .filter(|candidate| candidate.len() >= MIN_DOMAIN_LEN && candidate.len() <= MAX_DOMAIN_LEN)
+    .collect();
 
-  // Iterate twice to compose words
-  for word1 in &dictionary_only_four_letters {
-    for word2 in &dictionary_only_four_letters {
-      let domain = format!("{}{}", word1, word2);
+  let available = batch_check_available(client, candidates).await?;
 
-      // For each domain in dictionary, search if exists on database
-      let result = client
-        .query("select domain from domains where domain = $1", &[&domain])
-        .await
-        .map_err(|_| "create_combinations::Error reading table".to_owned())?;
-
-      let domains = result
-        .into_iter()
-        .map(Domain::from)
-        .collect::<Vec<Domain>>();
-
-      // If domain in dictionary doesnt exist in DB
-      if domains.first().is_none() && word1 != word2 && domain.len() <= MAX_DOMAIN_LEN && domain.len() >= MIN_DOMAIN_LEN {
-        // Write to domains_available.txt
-        writeln!(domains_available, "{}", domain).unwrap();
-      };
-    }
+  for domain in available {
+    writeln!(domains_available, "{}", domain)?;
   }
+
   Ok(())
 }

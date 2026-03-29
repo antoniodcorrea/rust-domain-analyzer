@@ -1,18 +1,16 @@
-mod add_prefixes;
-mod add_suffixes;
 mod clean_data_to_file;
 mod constants;
 mod create_combinations;
 mod create_non_registered_domains_file;
-mod save_into_database;
+mod domain;
+mod find_affix_domains;
 mod remove_duplicates;
+mod save_into_database;
 mod setup;
-pub use add_prefixes::add_prefixes;
-pub use add_suffixes::add_suffixes;
-pub use clean_data_to_file::clean_data_to_file;
-pub use constants::DOMAINS_ORIGINAL_FILES;
+
+pub use constants::{DICTIONARY_PREFIXES, DICTIONARY_SUFFIXES};
 pub use create_combinations::create_combinations;
 pub use create_non_registered_domains_file::create_non_registered_domains_file;
-pub use save_into_database::save_into_database;
+pub use find_affix_domains::{find_affix_domains, AffixPosition};
 pub use remove_duplicates::remove_duplicates;
 pub use setup::setup;
