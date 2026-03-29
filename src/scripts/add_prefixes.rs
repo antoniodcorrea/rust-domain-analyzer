@@ -46,7 +46,7 @@ pub async fn add_prefixes() -> Result<(), String> {
     for prefix in &reader_dictionary_prefixes_lines {
       let domain = format!("{}{}", prefix, word.replace(' ', "").to_lowercase());
 
-      // For each domain in dictionary, search if exists on database
+      // For each domain in the dictionary, search if exists on the database
       let result = client
         .query("select domain from domains where domain = $1", &[&domain])
         .await
@@ -57,7 +57,7 @@ pub async fn add_prefixes() -> Result<(), String> {
         .map(Domain::from)
         .collect::<Vec<Domain>>();
 
-      // If domain in dictionary doesnt exist in DB
+      // If domain in dictionary doesn't exist in DB
       if domains.first().is_none() && domain.len() <= MAX_DOMAIN_LEN && domain.len() >= MIN_DOMAIN_LEN {
         // Write to domains_available.txt
         writeln!(domains_available, "{}", domain).unwrap();

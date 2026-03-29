@@ -2,3 +2,4 @@ target
 icann/*
 .env
 output.txt
+.claude
