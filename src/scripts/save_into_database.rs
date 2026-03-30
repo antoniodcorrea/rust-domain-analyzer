@@ -4,7 +4,6 @@ use super::constants::DOMAINS_CLEANED;
 use std::fs::{self, File};
 
 pub async fn save_into_database(client: &PostgreSQLClient) -> Result<()> {
-
   let content = fs::read_to_string(DOMAINS_CLEANED)?;
   let domains: Vec<String> = content
     .lines()
