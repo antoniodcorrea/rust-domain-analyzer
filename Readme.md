@@ -9,11 +9,26 @@ Script to find free domains from a txt file.
 
 ## Install and run
 
-Add `.env` file with data for the database:
+Copy `.env.example` to `.env` and fill in the data for the database:
+
+    cp .env.example .env
+
 
     DATABASE_NAME=[database_name]
     DATABASE_USER=[database_user]
     DATABASE_PASSWORD=[database_password]
+    DATABASE_HOST=localhost
+
+## Run with Docker Compose
+
+The `db` container runs PostgreSQL and creates the tables from `db/init.sql` on first start. The `app` container connects to it through the host `db`. `DATABASE_HOST` from `.env` is ignored inside Docker.
+
+    docker compose build
+    docker compose run --rm app setup
+    docker compose run --rm app
+    docker compose run --rm app create_combinations
+
+`source_files/` and `icann/` are mounted into the `app` container, so results are written to the local folders.
 
 ## Create tables on DB
 
